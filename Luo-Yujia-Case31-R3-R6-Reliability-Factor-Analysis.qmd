@@ -1,0 +1,321 @@
+---
+title: "Case 31: Reliability and Factor Analysis for R3 and R6"
+subtitle: "Employees Federal Credit Union | Measurement assessment"
+author: "Yujia Luo"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    embed-resources: true
+    code-fold: true
+    code-tools: true
+    fig-width: 8
+    fig-height: 4
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(psych)
+library(knitr)
+options(width=90, digits=4)
+```
+
+# Purpose and scope
+
+This report evaluates whether the specified Case 31 items can support composite measurement. R3 concerns attitudes toward employee proficiency, using Q3–Q6. R6 concerns operational effectiveness, using **only Q31–Q34**. The analysis combines internal consistency, item diagnostics, correlations, and exploratory factor analysis. It stops at measurement decisions; substantive answers to R3/R6 and subsequent hypothesis tests belong to the separate analysis assignment.
+
+::: {.callout-note title="Measurement decisions"}
+**R3:** Retain all four items for a practical employee-proficiency average, with a clear qualification: good reliability does not establish exact unidimensionality. **R6:** Do not create one operational-effectiveness average from Q31–Q34; retain the items separately.
+:::
+
+# Data and reproducibility
+
+The source is the supplied `Case 31 Data_efcu_1.sav`, with **128 records**. The questionnaire narrative reports 123 usable responses (125 returned minus two discarded), whereas this supplied file contains 128. This report uses the actual file and does not remove five unidentified records to force agreement. The discrepancy should be reconciled before any final client analysis. Existing derived employee-performance variables are not used to assess the original items.
+
+All eight items have five ordered agreement categories, coded 1 = strongly disagree through 5 = strongly agree. Every statement is positively worded; no reverse scoring is indicated. Complete cases are selected separately within each four-item set. There are no missing or out-of-range values in these items, so both analyses use all 128 records.
+
+| Set | Item | Meaning, paraphrased from the questionnaire |
+|:--|:--|:--|
+| R3 | Q3 | Employees are courteous |
+| R3 | Q4 | Employees are helpful |
+| R3 | Q5 | Employees are professional |
+| R3 | Q6 | Employees are always available |
+| R6 | Q31 | Personal financial information is confidential |
+| R6 | Q32 | Loan applications are processed promptly |
+| R6 | Q33 | Current financial services meet members' needs |
+| R6 | Q34 | Loan applications are simple and easy to complete |
+
+The executable report embeds sample covariance matrices and aggregate audit statistics calculated from the original file. Reliability and maximum-likelihood factor analysis are recalculated from those matrices and the sample size; **no respondent-level records are embedded or published**. The QMD therefore renders without a separate data folder. The local raw-data workflow is documented in the Appendix. Aggregate inputs support these covariance-based analyses, but cannot reconstruct individual responses or support new respondent-level tests.
+
+```{r}
+#| label: aggregate-inputs
+#| code-summary: "Show embedded aggregate inputs (not individual responses)"
+summary_data <-
+list(R3 = list(n_total = 128L, n_complete = 128L, missing = c(q3 = 0, 
+q4 = 0, q5 = 0, q6 = 0), invalid = c(q3 = 0, q4 = 0, q5 = 0, 
+q6 = 0), covariance = structure(c(0.43448572834645671, 0.33021653543307089, 
+0.24790846456692914, 0.24003444881889763, 0.33021653543307089, 
+0.48425196850393698, 0.3139763779527559, 0.36909448818897639, 
+0.24790846456692914, 0.3139763779527559, 0.43479330708661418, 
+0.33243110236220474, 0.24003444881889763, 0.36909448818897639, 
+0.33243110236220474, 0.62376968503937003), dim = c(4L, 4L), dimnames = list(
+    c("q3", "q4", "q5", "q6"), c("q3", "q4", "q5", "q6"))), means = c(q3 = 4.3515625, 
+q4 = 4.3125, q5 = 4.078125, q6 = 4.078125), sds = c(q3 = 0.65915531428219309, 
+q4 = 0.69588215130432607, q5 = 0.65938858580249493, q6 = 0.78979091222890763
+), minima = c(q3 = 3, q4 = 2, q5 = 3, q6 = 2), maxima = c(q3 = 5, 
+q4 = 5, q5 = 5, q6 = 5)), R6 = list(n_total = 128L, n_complete = 128L, 
+    missing = c(q31 = 0, q32 = 0, q33 = 0, q34 = 0), invalid = c(q31 = 0, 
+    q32 = 0, q33 = 0, q34 = 0), covariance = structure(c(0.46155265748031499, 
+    0.14985236220472442, 0.056348425196850391, 0.0017839566929133859, 
+    0.14985236220472442, 0.62893700787401574, 0.12106299212598425, 
+    0.24089566929133857, 0.056348425196850391, 0.12106299212598425, 
+    0.46358267716535434, 0.023375984251968504, 0.0017839566929133859, 
+    0.24089566929133857, 0.023375984251968504, 0.61263533464566933
+    ), dim = c(4L, 4L), dimnames = list(c("q31", "q32", "q33", 
+    "q34"), c("q31", "q32", "q33", "q34"))), means = c(q31 = 3.9453125, 
+    q32 = 3.71875, q33 = 3.59375, q34 = 3.4609375), sds = c(q31 = 0.67937666833672983, 
+    q32 = 0.79305548852146268, q33 = 0.68086906022035865, q34 = 0.78271024948295476
+    ), minima = c(q31 = 1, q32 = 2, q33 = 2, q34 = 1), maxima = c(q31 = 5, 
+    q32 = 5, q33 = 5, q34 = 5)))
+
+```
+
+```{r}
+#| label: compute-models
+analyses <- lapply(summary_data, function(s) {
+  S <- s$covariance
+  R <- cov2cor(S)
+  list(R=R,
+       reliability=psych::alpha(S, n.obs=s$n_complete, check.keys=FALSE),
+       kmo=psych::KMO(R),
+       bartlett=psych::cortest.bartlett(R, n=s$n_complete),
+       ml=stats::factanal(covmat=S, n.obs=s$n_complete,
+                          factors=1, rotation="none"),
+       eigen=eigen(R, symmetric=TRUE)$values)
+})
+audit <- do.call(rbind, lapply(names(summary_data), function(g) {
+  s <- summary_data[[g]]
+  data.frame(Set=g, Item=toupper(names(s$means)),
+             N=s$n_complete, Missing=s$missing, Invalid=s$invalid,
+             Minimum=s$minima, Maximum=s$maxima, row.names=NULL)
+}))
+kable(audit, caption="Data audit for the eight assigned items")
+```
+
+# Methods and interpretation rules
+
+Raw Cronbach's alpha is calculated from the covariance matrix, appropriate for a proposed average on the original common response scale. Standardized alpha is included for comparison. Corrected item–total correlations correlate each item with the sum of the other three items. Alpha-if-deleted assesses whether dropping an item improves internal consistency. A conventional .70 alpha reference is a screening guide, not proof of validity; content coverage and factor evidence also matter. Items are not automatically reversed to maximize alpha.
+
+Pearson correlations treat the five-category responses as approximately metric, consistent with the assignment. KMO describes factorability; Bartlett's test examines whether the correlation matrix differs from an identity matrix. A significant Bartlett result alone does not demonstrate one dimension.
+
+Following the course's data-preparation workflow, the primary common-factor model is a **one-factor maximum-likelihood solution using `stats::factanal`**, with no rotation. Loadings, communalities, uniquenesses, and the model chi-square are reported. This model assumes multivariate normality, an approximation for bounded Likert responses. The chi-square results therefore need caution. PCA eigenvalues and scree information are supplementary data-reduction checks; PCA and common-factor analysis answer different questions.
+
+# R3: Employee proficiency
+
+## Internal consistency
+
+```{r}
+#| label: r3-reliability
+reliability_table <- function(a) {
+  kable(a$reliability$total[,c("raw_alpha","std.alpha","average_r")],
+        digits=3, row.names=FALSE,
+        col.names=c("Raw alpha","Standardized alpha","Average correlation"))
+}
+item_table <- function(a) {
+  data.frame(Item=toupper(rownames(a$reliability$item.stats)),
+             Corrected_item_total=a$reliability$item.stats$r.drop,
+             Alpha_if_deleted=a$reliability$alpha.drop$raw_alpha)
+}
+reliability_table(analyses$R3)
+kable(item_table(analyses$R3), digits=3, row.names=FALSE)
+```
+
+Raw alpha is **.866** and standardized alpha is **.869**, indicating good internal consistency for this sample. Corrected item–total correlations range from **.657 to .823**. Deleting any item reduces alpha; therefore, there is no reliability-based reason to remove an item. This supports keeping all four aspects of employee proficiency rather than selecting items only to optimize a coefficient.
+
+## Factorability and factor structure
+
+```{r}
+#| label: r3-factor-results
+factorability <- function(a) {
+  data.frame(KMO=a$kmo$MSA, Bartlett_chisq=unname(a$bartlett$chisq),
+             df=a$bartlett$df, p=a$bartlett$p.value)
+}
+loading_table <- function(a) {
+  data.frame(Item=toupper(rownames(a$ml$loadings)),
+             Loading=as.numeric(a$ml$loadings[,1]),
+             Communality=1-a$ml$uniquenesses,
+             Uniqueness=a$ml$uniquenesses, row.names=NULL)
+}
+kable(analyses$R3$R, digits=3, caption="R3 Pearson correlations")
+kable(factorability(analyses$R3), digits=4, row.names=FALSE)
+kable(loading_table(analyses$R3), digits=3, row.names=FALSE)
+print(analyses$R3$ml, digits=4, cutoff=0)
+```
+
+KMO is approximately **.78**, and Bartlett's test is significant, χ²(6) = **263.611**, p < .001. Correlations are consistently positive, from .461 to .720. The four one-factor ML loadings range from **.726 to .927**; the factor accounts for approximately **63.3% of total standardized item variance**, calculated as the sum of squared loadings divided by four. This percentage is distinct from the PCA percentage reported below.
+
+However, the one-factor model's exact-fit test is significant, χ²(2) = **11.346**, p = **.0034**. Thus, a strict one-factor model does not fully reproduce the observed correlations. Good alpha and large loadings should not be interpreted as proof of exact unidimensionality. The short scale also provides limited information for distinguishing a general construct from closely related facets.
+
+## Composite decision
+
+I would retain Q3–Q6 and use their equal-weight mean as a **practical, internally consistent summary**, while explicitly recording the imperfect one-factor fit. The four items share a coherent employee-proficiency theme, all contribute to reliability, and none should be deleted solely to obtain a more favorable result. For work requiring a strictly validated latent measure, the current evidence is insufficient; a larger item pool and independent structural validation would be needed.
+
+The intended score is `(Q3 + Q4 + Q5 + Q6) / 4`, preserving the 1–5 scale. Higher values indicate more favorable employee-proficiency attitudes. A complete-four-item scoring rule should be used; missing items would produce an unavailable composite rather than an average over an inconsistent subset. The later business analysis can apply this rule, but is not performed here.
+
+# R6: Operational effectiveness
+
+## Internal consistency
+
+```{r}
+#| label: r6-reliability
+reliability_table(analyses$R6)
+kable(item_table(analyses$R6), digits=3, row.names=FALSE)
+```
+
+Raw alpha is **.472**, and standardized alpha is **.462**. Corrected item–total correlations are weak for Q31 (.195), Q33 (.187), and Q34 (.229), with Q32 higher (.495). Removing Q33 raises alpha only to **.473**, an immaterial improvement that does not solve the problem. Removing Q32 lowers alpha to .144. These results do not support a reliable four-item operational-effectiveness scale or a simple deletion-based repair.
+
+## Factorability and factor structure
+
+```{r}
+#| label: r6-factor-results
+kable(analyses$R6$R, digits=3, caption="R6 Pearson correlations")
+kable(factorability(analyses$R6), digits=4, row.names=FALSE)
+kable(loading_table(analyses$R6), digits=3, row.names=FALSE)
+print(analyses$R6$ml, digits=4, cutoff=0)
+```
+
+KMO is approximately **.50**, indicating marginal factorability. Bartlett's test is significant, χ²(6) = **39.334**, p < .001, but several item correlations remain near zero. Q31 and Q34 correlate only .003; Q33 and Q34 correlate .044. The items address confidentiality, speed, service adequacy, and application simplicity, which need not behave as interchangeable indicators of one narrow latent trait.
+
+The ML solution has loadings of approximately **.279, .997, .225, and .389**. Crucially, Q32's uniqueness is **.005**, exactly the default lower optimization bound in `factanal`. This is a boundary solution: the very large Q32 loading should not be treated as evidence of an exceptionally strong scale. The factor accounts for about **31.9%** of total standardized variance and leaves most variance in the other three items unexplained.
+
+The model chi-square is nonsignificant, χ²(2) = **2.474**, p = **.290**. That result does not override low reliability, weak loadings for most items, or the boundary estimate. With only two degrees of freedom, approximate normality, and an irregular solution, a nonsignificant test is inadequate grounds to declare this scale valid.
+
+## Composite decision
+
+I would **not average Q31–Q34 into one R6 composite**. The four items should remain separate measures for subsequent analysis, with their content labels retained. I would not reverse their positive coding or remove items merely to increase alpha. Developing a narrower operational-effectiveness scale would require additional conceptually aligned questions and new validation evidence. Other R6 questions in the case use different measurement formats and are outside this assigned reliability analysis.
+
+# Supplementary dimensionality checks
+
+```{r}
+#| label: eigenvalues
+pc_table <- do.call(rbind, lapply(names(analyses), function(g) {
+  ev <- analyses[[g]]$eigen
+  data.frame(Set=g, Component=1:4, Eigenvalue=ev,
+             Percent_total_variance=100*ev/4)
+}))
+kable(pc_table, digits=3, row.names=FALSE)
+```
+
+The first PCA component explains **72.0%** of R3 variance and **39.4%** of R6 variance. R3 has only one eigenvalue above 1; R6's second eigenvalue is 1.034. The eigenvalue-above-one rule alone is not a sufficient retention criterion.
+
+```{r}
+#| label: component-parallel
+#| fig-cap: "PCA scree plots compared with the 95th percentile of 1,000 independent-normal null samples (n = 128, four variables)."
+set.seed(20261129)
+null_eigen <- replicate(1000, {
+  z <- matrix(rnorm(128*4), nrow=128, ncol=4)
+  eigen(cor(z), symmetric=TRUE)$values
+})
+null95 <- apply(null_eigen, 1, quantile, probs=.95)
+op <- par(mfrow=c(1,2), mar=c(4,4,3,1))
+for(g in names(analyses)) {
+  ev <- analyses[[g]]$eigen
+  plot(1:4, ev, type="b", pch=19, col="#157a81", ylim=c(0,3.1),
+       xaxt="n", xlab="Component", ylab="Eigenvalue", main=g)
+  axis(1, at=1:4)
+  lines(1:4, null95, type="b", pch=1, lty=2, col="#ae6544")
+  abline(h=1, lty=3, col="grey60")
+  legend("topright", c("Observed","Null 95th percentile"),
+         col=c("#157a81","#ae6544"), lty=c(1,2), pch=c(19,1), bty="n", cex=.8)
+}
+par(op)
+kable(data.frame(Component=1:4, Null_95th_percentile=null95), digits=3)
+```
+
+Only the first observed component exceeds its corresponding null threshold in each set. This component-based check favors one principal component, but it does not establish one common factor or repair R6's reliability.
+
+```{r}
+#| label: common-factor-parallel
+#| code-summary: "Show common-factor parallel-analysis sensitivity check"
+common_pa <- lapply(names(analyses), function(g) {
+  set.seed(20261129)
+  out <- NULL
+  invisible(capture.output(out <- psych::fa.parallel(
+    analyses[[g]]$R, n.obs=128, n.iter=1000,
+    fm="pa", fa="fa", plot=FALSE)))
+  data.frame(Set=g, Suggested_common_factors=out$nfact)
+})
+kable(do.call(rbind, common_pa), row.names=FALSE)
+```
+
+The common-factor parallel-analysis sensitivity check suggests two factors for each set, demonstrating that retention evidence is not unanimous. With four indicators, an unrestricted two-factor common-factor model has negative degrees of freedom (−1), so fitting it would not establish defensible two-factor subscales. This mixed evidence reinforces the qualification attached to R3 and does not justify combining R6 items. More indicators would be needed to investigate multiple dimensions properly.
+
+# Measurement decision summary
+
+| Criterion | R3: Q3–Q6 | R6: Q31–Q34 |
+|:--|:--|:--|
+| Complete cases | 128 | 128 |
+| Raw alpha | .866 | .472 |
+| Corrected item–total correlations | .657–.823 | .187–.495 |
+| Item deletion | No alpha improvement | No useful improvement |
+| ML one-factor loadings | .726–.927 | .225–.997; Q32 at uniqueness bound |
+| Exact-fit test | p = .0034; strict fit rejected | p = .290; boundary solution limits interpretation |
+| Decision | Keep four-item practical average, qualified | Keep separate items; no composite |
+
+These are measurement decisions rather than conclusions about how well the credit union performs. Reliability is sample-specific, alpha is not construct validity, and neither a large first eigenvalue nor a nonsignificant fit test alone establishes a defensible scale.
+
+# References
+
+- *Case 31—Employees Federal Credit Union.* Supplied case questionnaire, especially printed pp. 707 and 709; sample narrative on p. 706.
+- *Case 31 Data_efcu_1.sav.* Supplied course data file; 128 records in the version analyzed.
+- *IC-Case 31: Reliability & factor analysis for R3 & R6.* Supplied assignment instructions and submission page.
+- Jung, J. Course example: [Case 31 data-preparation QMD](https://github.com/jaejungca/case31/blob/main/Jung_Jae_case31_data_prep-all.qmd). Used as a workflow reference; results above were recomputed from the supplied file.
+- R Core Team. [`stats::factanal` documentation](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/factanal.html). ML factor model and uniqueness-bound interpretation.
+- Revelle, W. *psych* package documentation: [`alpha`](https://personality-project.org/r/psych/help/alpha.html) and [`fa.parallel`](https://personality-project.org/r/psych/help/fa.parallel.html).
+
+# Appendix
+
+## GitHub repository and published report
+
+[GitHub Repository](https://github.com/erttbx/IC-Case31-Reliability-Factor-Analysis-R3-R6){.btn .btn-dark}
+[GitHub Pages Report](https://erttbx.github.io/IC-Case31-Reliability-Factor-Analysis-R3-R6/){.btn .btn-primary}
+
+## Local raw-data verification and later scoring rule
+
+The following optional code requires the original course file placed beside the QMD. It documents the input extraction and scoring policy; it is not executed when rendering the public report. The published covariance-based outputs were checked against direct calculations from the original file.
+
+```{r}
+#| eval: false
+library(haven)
+x <- haven::read_sav("Case 31 Data_efcu_1.sav")
+sets <- list(R3=paste0("q",3:6), R6=paste0("q",31:34))
+for(g in names(sets)) {
+  d <- as.data.frame(lapply(x[sets[[g]]], as.numeric))
+  stopifnot(all(is.na(as.matrix(d)) | as.matrix(d) %in% 1:5))
+  cc <- d[complete.cases(d), , drop=FALSE]
+  print(c(total=nrow(d), complete=nrow(cc)))
+  print(colSums(is.na(d)))
+  print(psych::alpha(cc, check.keys=FALSE))
+  print(stats::factanal(cc, factors=1, rotation="none"))
+  stopifnot(isTRUE(all.equal(cov(cc), summary_data[[g]]$covariance)))
+}
+# Policy for the separate, later analysis: require all four R3 responses.
+r3 <- as.data.frame(lapply(x[sets$R3], as.numeric))
+x$Att_Employee <- ifelse(complete.cases(r3), rowMeans(r3), NA_real_)
+# No R6 composite is created.
+```
+
+## Rendering environment
+
+Install `psych` and `knitr`, then run `quarto render Luo-Yujia-Case31-R3-R6-Reliability-Factor-Analysis.qmd`. The finished HTML embeds its resources and can be opened independently.
+
+```{r}
+#| label: environment
+sessionInfo()
+```
