@@ -1,0 +1,560 @@
+---
+title: "Case 31: Structural Model and Hypothesis Testing"
+subtitle: "M15 · Employees Federal Credit Union"
+author: "Yujia Luo"
+date: "2026-12-02"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    embed-resources: true
+    code-fold: true
+    code-tools: true
+    smooth-scroll: true
+include-in-header:
+  - text: |
+      <style>
+      .cell-output-display { overflow-x: auto; }
+      table { font-size: .83rem; }
+      td, th { overflow-wrap: anywhere; vertical-align: top; }
+      </style>
+execute:
+  echo: true
+  message: false
+  warning: true
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(lavaan)
+library(knitr)
+options(width=95, digits=4)
+```
+
+# Purpose and Case Context
+
+Case 31 asks how members evaluate Employees Federal Credit Union (EFCU) and why they borrow elsewhere. This report estimates the instructor's integrated SEM using **Employee_Proficiencies**, **Operational_Effectiveness**, and three observed single-item variables: current loan status (Q27), headquarters-area residence (Q38), and overall managerial and operational efficiency (Q37r). The supplied file does not contain the outside-borrowing reason items needed to answer why members borrow elsewhere directly. The present model concerns member evaluations, not actual borrowing choices.
+
+::: {.callout-important title="Measurement comes first"}
+Assignment 1 did **not** validate the eight-item operational-effectiveness factor. I retain the required two-factor integrated specification as a **diagnostic instructional model**, report its numerical results, and withhold confirmatory substantive support. A separately labeled item-level alternative follows the instructor's suggested response to heterogeneous operations items. Neither statistical significance nor a large model-based R² repairs poor measurement or establishes causation.
+:::
+
+# Learning Notes: Structural Equation Modeling
+
+A measurement model links latent factors to their indicators. A structural model relates those factors and observed variables through regressions. In lavaan, `=~` defines measurement, `~` defines regression, `~~` specifies variance/covariance, and `:=` defines effects from labeled coefficients ([lavaan SEM tutorial](https://lavaan.ugent.be/tutorial/sem.html)). Exogenous variables have no incoming structural regression; endogenous variables do. Here, employee proficiencies, loan status, and residence are exogenous; operational effectiveness and Q37r are endogenous. An indicator's loading is not a structural hypothesis coefficient.
+
+For the focal pathway, the direct employee association is $c'$, the indirect association is $ab$, and the total association is $c'+ab$. The default uncertainty for defined effects uses the delta method ([lavaan mediation tutorial](https://lavaan.ugent.be/tutorial/mediation.html)). The direction of arrows represents an assumed case-based account, not a temporal ordering demonstrated by this cross-sectional survey.
+
+CFI/TLI compare fit with an independence baseline, RMSEA summarizes approximate misfit with a confidence interval, and SRMR summarizes standardized residuals. Reference values such as CFI/TLI near .95, RMSEA near .06, and SRMR below .08 are guides interpreted jointly with content and distributional assumptions. A converged model with positive variances can still be substantively misspecified.
+
+# Case 31 Hypotheses and Model Rationale
+
+## Reconciling the assignment and earlier case labels
+
+The M15 instructions alternate between **H3a–H3d** and **H5a–H5d** for the Q31–Q34 → Q37r item-level relationships and also describe H1/H2 differently from the earlier Case 31 table. The earlier table defines H1 using Q13r and Q33, and H2 using the paired Q8r/Q30 comparison. I do not relabel loan-status control paths as tests of those original H1/H2 hypotheses. Below, **H5a–H5d (M15; H3a–H3d in some case materials)** unambiguously identifies the four specified item-level paths. I use **I1–I3** for the integrated extensions so that new directional hypotheses are not attributed to the original case authors.
+
+R3 asks about members' attitudes and beliefs about employee proficiencies. R6 asks about attitudes and beliefs about how effectively the credit union is operated. R4 asks about differences between headquarters-area residents and members living elsewhere. These descriptive/group-comparison questions motivate constructs and controls; they did not originally assert a causal employee → operations pathway. The integrated extensions adopt the instructor's proposed rationale: helpful, professional employee encounters may inform perceived operations, and operational experiences may inform overall management ratings.
+
+| Hypothesis/research question | Predictor | Outcome | Variable type | Expected direction or relationship | Planned test |
+|---|---|---|---|---|---|
+| I1: R3/R6 integrated extension | Employee_Proficiencies | Operational_Effectiveness | Latent → latent | Positive; service encounters inform operational evaluations | Path a |
+| I2: H5 item-content rationale | Operational_Effectiveness | Q37r | Latent → observed | Positive; favorable operational experience accompanies favorable overall ratings | Path b |
+| I3: R3 integrated extension | Employee_Proficiencies | Q37r | Latent → observed | Positive; employee encounters may matter beyond operations | Path cprime |
+| I-indirect: instructor's integrated strategy | Employee_Proficiencies via Operational_Effectiveness | Q37r | Latent → latent → observed | Positive indirect association | Defined effect a × b, 95% CI |
+| R4c-related adjustment | Q38/residence | Operational_Effectiveness; Q37r | Observed → latent/observed | Non-directional differences | Two adjusted paths |
+| Case-context control | Q27/loan_status | Operational_Effectiveness; Q37r | Observed → latent/observed | Non-directional; borrowing exposes members to service processes | Two adjusted paths |
+| H5a (item alternative) | Q31: confidentiality | Q37r | Observed → observed | Positive | Partial structural coefficient |
+| H5b (item alternative) | Q32: prompt processing | Q37r | Observed → observed | Positive | Partial structural coefficient |
+| H5c (item alternative) | Q33: adequate services | Q37r | Observed → observed | Positive | Partial structural coefficient |
+| H5d (item alternative) | Q34: simple applications | Q37r | Observed → observed | Positive | Partial structural coefficient |
+
+Q27 is a contextual adjustment, not evidence that borrowing causes attitudes; the reverse direction and selection into borrowing are plausible. Residence adjusts for proximity and differences in service access. Covariances among the three exogenous variables are freely estimated instead of assuming independence. Their inclusion does not imply that the original R4 group tests and these adjusted associations answer identical questions. R4a's employee/residence association is represented by a covariance, not an extra directional hypothesis. R4b, R1/R2/R5, and original H1/H2/H4 are outside this selected structural subset.
+
+# Constructs, Indicators, and Variable Roles
+
+| Case variable | Raw coding / meaning | Analysis name / coding | Role |
+|---|---|---|---|
+| Q3–Q6 | 1–5 agreement; courteous, helpful, professional, available | q3–q6; higher favorable | Employee_Proficiencies indicators |
+| Q9 | 1 too often through 5 never; 3 about right | q9r = 6 − q9 | Operational_Effectiveness indicator |
+| Q10 | 1 excellent through 4 poor | q10r = 5 − q10 | Same indicator; direction harmonized in Assignment 1 |
+| Q11 | 1 yes, 2 no; understandable statements | q11r = 3 − q11 | Same indicator; higher favorable |
+| Q12 | 1 yes, 2 no; confidentiality; undocumented 3 | 3 → missing; q12r = 3 − q12 | Same indicator; higher favorable |
+| Q31–Q34 | 1–5 agreement; confidentiality, promptness, adequacy, simplicity | q31–q34; higher favorable | Operational indicators in primary; separate predictors only in alternative |
+| Q27 | 1 yes, 2 no; current loan | loan_status: 1 yes, 0 no | Observed exogenous control |
+| Q38 | 1 yes, 2 no; headquarters-area residence | residence: 1 yes, 0 no | Observed exogenous control |
+| Q37 | 1 excellent through 5 very poor; 6 no opinion | Q37r = 6 − q37 for 1–5; no opinion → missing | Observed endogenous overall evaluation |
+
+The raw file uses lowercase q names. Q37r is the consistently used analysis name; the M15 occurrence of “Q37rr” is treated as a typographical variant. The q10r–q12r names document direction changes, without changing Assignment 1's indicator membership. No single-item variable is modeled as a one-indicator factor. No item is both an operational indicator and a separate Q37r predictor in the primary model.
+
+# Data Preparation
+
+## Import and audit
+
+The supplied `Case 31 Data_efcu_1(1).sav` contains **128 rows and 34 variables**, whereas the case narrative refers to 123 usable responses. I retain the supplied records rather than discard unidentified cases. Q12's 22 code-3 responses remain missing, consistently with Assignment 1, because their substantive meaning is undocumented. Q37 has **7 no-opinion responses**, imported by `foreign` as user-missing values. The raw value-label attribute identifies 6 as “No Opinion”; it is excluded rather than scored as the lowest rating. Four of these seven rows also have Q12 code 3. The union of exclusions is 22 + 7 − 4 = **25**, giving **103 complete cases**. Assignment 1 used 106 because it did not require Q37.
+
+The following fully runnable import function checks source ranges and prepares data. For independent rendering, the default uses full-precision aggregate statistics extracted from the same 103 records; no respondent-level data need to be published. Set `use_raw <- TRUE` and place the SAV next to the QMD to use the raw-data branch. Both routes reproduce the same ordinary-ML covariance solution; the aggregate branch cannot perform FIML, robust corrections, ordinal estimation, or bootstrap resampling of respondents.
+
+```{r}
+#| label: import-and-prepare
+prepare_case31 <- function(path) {
+  x <- foreign::read.spss(path, to.data.frame=TRUE, use.value.labels=FALSE,
+                           use.missings=TRUE)
+  required <- paste0("q",c(3:6,9:12,31:34,27,37,38))
+  stopifnot(all(required %in% names(x)))
+  print(dim(x)); print(names(x)); str(x[required])
+  print(lapply(x[c("q9","q10","q11","q12","q27","q37","q38")],attributes))
+  d <- as.data.frame(lapply(x[required],as.numeric))
+  allowed <- list(q9=1:5,q10=1:4,q11=1:2,q12=1:3,
+                  q27=1:2,q37=1:6,q38=1:2)
+  for(v in c(paste0("q",3:6),paste0("q",31:34))) allowed[[v]] <- 1:5
+  for(v in names(allowed)) stopifnot(all(is.na(d[[v]]) | d[[v]] %in% allowed[[v]]))
+  d$q9r <- 6-d$q9
+  d$q10r <- 5-d$q10
+  d$q11r <- 3-d$q11
+  d$q12[d$q12==3] <- NA_real_
+  d$q12r <- 3-d$q12
+  d$Q37r <- ifelse(d$q37 %in% 1:5,6-d$q37,NA_real_)
+  d$loan_status <- ifelse(is.na(d$q27),NA_real_,as.numeric(d$q27==1))
+  d$residence <- ifelse(is.na(d$q38),NA_real_,as.numeric(d$q38==1))
+  items <- c(paste0("q",3:6),"q9r","q10r","q11r","q12r",paste0("q",31:34))
+  vars <- c(items,"Q37r","loan_status","residence")
+  print(colSums(is.na(d[vars])))
+  cc <- d[complete.cases(d[vars]),vars]
+  stopifnot(nrow(x)==128L,nrow(cc)==103L)
+  list(raw=x,prepared=d,cc=cc,S=cov(cc),n=nrow(cc))
+}
+```
+
+## Embedded analysis inputs
+
+```{r}
+#| label: aggregate-inputs
+S <- structure(c(0.363221016561965, 0.234151913192461, 0.21311631448696, 
+0.178754997144489, 0.0116124119550733, 0.0118027793641729, -0.00161812297734628, 
+0.0247477631829431, 0.134018656006092, 0.0802398629354655, 0.0296973158195317, 
+-0.0461640967066438, 0.0701503902531887, 0.0176089853417095, 
+0.0290310298876832, 0.234151913192461, 0.359604035789073, 0.264991433466591, 
+0.290595849990482, -0.00237959261374453, 0.0912811726632401, 
+0.00780506377308205, 0.0288406624785837, 0.162668951075576, 0.154483152484295, 
+0.0816676185037122, 0.0127546164096707, 0.180658671235484, 0.0165619645916619, 
+0.0381686655244622, 0.21311631448696, 0.264991433466591, 0.419760137064535, 
+0.31315438796878, 0.0510184656386827, 0.0852845992766038, 0.0126594327051209, 
+0.0232248239101466, 0.123358081096516, 0.149057681324957, 0.178850180849039, 
+-0.0350276032743194, 0.185893774985722, -0.0264610698648391, 
+0.049114791547687, 0.178754997144489, 0.290595849990482, 0.31315438796878, 
+0.536455358842566, 0.0341709499333714, 0.0919474585950885, 0.0334094802969732, 
+0.0109461260232248, 0.135446411574338, 0.200837616600038, 0.189605939463164, 
+-0.0157053112507139, 0.197506186940796, -0.0135160860460689, 
+0.0315058062059775, 0.0116124119550733, -0.00237959261374453, 
+0.0510184656386827, 0.0341709499333714, 0.16961736150771, 0.0605368360936608, 
+0.0154197601370645, 0.00580620597753665, -0.0279840091376356, 
+0.0127546164096707, 0.0520654863887303, 0.010850942318675, 0.0587283457072149, 
+-0.0507329145250333, 0.00247477631829431, 0.0118027793641729, 
+0.0912811726632401, 0.0852845992766038, 0.0919474585950885, 0.0605368360936608, 
+0.347610889015801, 0.0304587854559299, 0.0451170759565962, 0.0217018846373501, 
+0.129164287074053, 0.0776699029126214, 0.0512088330477822, 0.129925756710451, 
+-0.00447363411383971, 0.00428326670474015, -0.00161812297734628, 
+0.00780506377308205, 0.0126594327051209, 0.0334094802969732, 
+0.0154197601370645, 0.0304587854559299, 0.0192271083190558, 0.00409289929564059, 
+-0.000761469636398249, 0.00561583856843708, 0.0127546164096707, 
+0.00989910527317723, 0.00266514372739387, -0.00104702075004759, 
+-0.000666285931848467, 0.0247477631829431, 0.0288406624785837, 
+0.0232248239101466, 0.0109461260232248, 0.00580620597753665, 
+0.0451170759565962, 0.00409289929564059, 0.208452312964021, -0.060441652389111, 
+-0.0530173234342281, -0.0733866362078812, 0.0112316771368742, 
+-0.0090424519322292, 0.00390253188654102, -0.0296021321149819, 
+0.134018656006092, 0.162668951075576, 0.123358081096516, 0.135446411574338, 
+-0.0279840091376356, 0.0217018846373501, -0.000761469636398249, 
+-0.060441652389111, 0.488673139158576, 0.158290500666286, 0.0647249190938511, 
+-0.00961355415952789, 0.142585189415572, -0.0511136493432324, 
+0.0476870359794403, 0.0802398629354655, 0.154483152484295, 0.149057681324957, 
+0.200837616600038, 0.0127546164096707, 0.129164287074053, 0.00561583856843708, 
+-0.0530173234342281, 0.158290500666286, 0.620597753664573, 0.0912811726632401, 
+0.216733295259852, 0.215591090805254, -0.0409289929564059, -0.0171330668189606, 
+0.0296973158195317, 0.0816676185037122, 0.178850180849039, 0.189605939463164, 
+0.0520654863887303, 0.0776699029126214, 0.0127546164096707, -0.0733866362078812, 
+0.0647249190938511, 0.0912811726632401, 0.484485056158386, 0.0115172282505235, 
+0.165619645916619, -0.0776699029126214, -0.0119931467732724, 
+-0.0461640967066438, 0.0127546164096707, -0.0350276032743194, 
+-0.0157053112507139, 0.010850942318675, 0.0512088330477822, 0.00989910527317723, 
+0.0112316771368742, -0.00961355415952789, 0.216733295259852, 
+0.0115172282505235, 0.605368360936608, 0.0581572434799162, -0.0512088330477822, 
+-0.0611079383209595, 0.0701503902531887, 0.180658671235484, 0.185893774985722, 
+0.197506186940796, 0.0587283457072149, 0.129925756710451, 0.00266514372739387, 
+-0.0090424519322292, 0.142585189415572, 0.215591090805254, 0.165619645916619, 
+0.0581572434799162, 0.412716542927851, -0.0514943841614316, -0.0541595278888254, 
+0.0176089853417095, 0.0165619645916619, -0.0264610698648391, 
+-0.0135160860460689, -0.0507329145250333, -0.00447363411383971, 
+-0.00104702075004759, 0.00390253188654102, -0.0511136493432324, 
+-0.0409289929564059, -0.0776699029126214, -0.0512088330477822, 
+-0.0514943841614316, 0.249571673329526, -0.0533028745478774, 
+0.0290310298876832, 0.0381686655244622, 0.049114791547687, 0.0315058062059775, 
+0.00247477631829431, 0.00428326670474015, -0.000666285931848467, 
+-0.0296021321149819, 0.0476870359794403, -0.0171330668189606, 
+-0.0119931467732724, -0.0611079383209595, -0.0541595278888254, 
+-0.0533028745478774, 0.251284980011422), dim = c(15L, 15L), dimnames = list(
+    c("q3", "q4", "q5", "q6", "q9r", "q10r", "q11r", "q12r", 
+    "q31", "q32", "q33", "q34", "Q37r", "loan_status", "residence"
+    ), c("q3", "q4", "q5", "q6", "q9r", "q10r", "q11r", "q12r", 
+    "q31", "q32", "q33", "q34", "Q37r", "loan_status", "residence"
+    )))
+
+n <- 103L
+
+audit <- structure(list(Variable = c("q3", "q4", "q5", "q6", "q9r", "q10r", 
+"q11r", "q12r", "q31", "q32", "q33", "q34", "Q37r", "loan_status", 
+"residence"), Missing = c(0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 0, 0, 
+7, 0, 0), N = c(128L, 128L, 128L, 128L, 128L, 128L, 128L, 106L, 
+128L, 128L, 128L, 128L, 121L, 128L, 128L), Min = c(3, 2, 3, 2, 
+2, 1, 1, 1, 1, 2, 2, 1, 1, 0, 0), Max = c(5, 5, 5, 5, 3, 4, 2, 
+2, 5, 5, 5, 5, 5, 1, 1)), class = "data.frame", row.names = c("q3", 
+"q4", "q5", "q6", "q9r", "q10r", "q11r", "q12r", "q31", "q32", 
+"q33", "q34", "Q37r", "loan_status", "residence"))
+
+source_names <- c("q3", "q4", "q5", "q6", "q7", "q8", "q9", "q10", "q11", "q12", 
+"q13", "q14", "q15", "q16", "q17", "q18", "q19", "q20", "q21", 
+"q22", "q23", "q24", "q25", "q26", "q27", "q30", "q31", "q32", 
+"q33", "q34", "q37", "OverallEmployeePerformace", "q38", "employeeperformance"
+)
+
+control_counts <- structure(c(25L, 30L, 32L, 16L), dim = c(2L, 2L), dimnames = list(
+    Loan = c("0", "1"), Residence = c("0", "1")), class = "table")
+
+
+use_raw <- FALSE
+if(use_raw) {
+  raw_analysis <- prepare_case31("Case 31 Data_efcu_1(1).sav")
+  stopifnot(isTRUE(all.equal(raw_analysis$S,S,tolerance=1e-10)))
+  S <- raw_analysis$S
+  n <- raw_analysis$n
+}
+items <- c(paste0("q",3:6),"q9r","q10r","q11r","q12r",paste0("q",31:34))
+stopifnot(n==103L,all(eigen(S,symmetric=TRUE)$values>0),
+          identical(rownames(S),colnames(S)))
+kable(audit,row.names=FALSE,caption="Missingness and range audit before complete-case selection (128 rows)")
+kable(as.data.frame(control_counts),row.names=FALSE,
+      caption="Selected sample: loan_status and residence (1 = yes, 0 = no)")
+```
+
+Q9 has only observed categories 3 (about right) and 4 (not often enough), so its reversal ranks these observed responses favorably. The full theoretical scale is not a monotonic satisfaction scale: “too often” would be scored above “about right.” This remains a semantic limitation. Q11 has only three no responses in the full 128-person sample, giving extreme imbalance. The employee items show favorable-score ceiling effects. Binary/ordinal measurement and sparse categories make normal-theory ML an approximation. No centering, standardization of input scores, nonlinear recoding, or imputation is performed; `std.all` is an output transformation.
+
+# Proposed Structural Model
+
+The figures precede estimation. Ellipses denote latent constructs; rectangles denote observed variables. Measurement arrows point from factors to indicators. The structural figure shows all seven directional regression paths and the indirect pathway a × b. Exogenous covariances are given explicitly in the syntax; residual nodes and covariance arcs are omitted from the figure for readability.
+
+```{r}
+#| label: measurement-diagram
+#| echo: false
+#| fig-width: 11
+#| fig-height: 5.3
+#| fig-cap: "Measurement portion. Q10–Q12 retain the favorable-direction transformations used in Assignment 1."
+par(mar=c(0,0,1,0)); plot.new(); plot.window(xlim=c(0,12),ylim=c(0,8))
+node <- function(x,y,label,w=1.05,h=.28,latent=FALSE) {
+  if(latent) {
+    t<-seq(0,2*pi,length.out=100)
+    polygon(x+w*cos(t),y+h*sin(t),col="#dff0f2",border="#176574")
+  } else rect(x-w,y-h,x+w,y+h,col="#f0f4f8",border="#455b70")
+  text(x,y,label,cex=.85)
+}
+node(2,4,"Employee\nProficiencies",1.35,.65,TRUE)
+node(7.7,4,"Operational\nEffectiveness",1.35,.65,TRUE)
+for(i in 1:4) {
+ y<-c(6.2,4.7,3.2,1.7)[i]
+ node(4.6,y,paste0("Q",i+2),.48,.3)
+ arrows(3.28,4,4.1,y,length=.08,col="#176574")
+}
+for(i in 1:8) {
+ y<-seq(7.2,.8,length.out=8)[i]
+ node(10.9,y,c("Q9r","Q10r","Q11r","Q12r","Q31","Q32","Q33","Q34")[i],.5,.27)
+ arrows(9,4,10.37,y,length=.07,col="#176574")
+}
+```
+
+```{r}
+#| label: structural-diagram
+#| echo: false
+#| fig-width: 11
+#| fig-height: 5.4
+#| fig-cap: "Integrated structural portion. Dashed arrows are control paths; a and b define the proposed indirect association."
+par(mar=c(0,0,0,0)); plot.new(); plot.window(xlim=c(0,12),ylim=c(0,7))
+node(1.8,3,"Employee\nProficiencies",1.35,.6,TRUE)
+node(6,3,"Operational\nEffectiveness",1.4,.6,TRUE)
+node(10.3,3,"Q37r\nOverall efficiency",1.35,.5)
+node(4.5,6,"Q27: loan_status\nControl",1.35,.45)
+node(8.5,6,"Q38: residence\nControl",1.35,.45)
+arrows(3.2,3,4.5,3,length=.1,lwd=2);text(3.9,3.35,"a (+)")
+arrows(7.45,3,8.9,3,length=.1,lwd=2);text(8.15,3.35,"b (+)")
+lines(c(1.8,1.8,10.3),c(2.35,1.2,1.2),lwd=1.5)
+arrows(10.3,1.2,10.3,2.45,length=.1,lwd=1.5)
+text(6,0.85,"cprime (+): direct employee association")
+arrows(4.6,5.5,5.6,3.65,length=.08,lty=2)
+arrows(5.6,5.75,10.1,3.55,length=.08,lty=2)
+arrows(8.1,5.5,6.4,3.65,length=.08,lty=2)
+arrows(8.8,5.5,10.6,3.55,length=.08,lty=2)
+text(1.8,4.4,"Exogenous",cex=.8);text(6,4.4,"Endogenous",cex=.8)
+text(10.3,4.1,"Endogenous",cex=.8)
+```
+
+# R/lavaan Analysis
+
+## Full combined specification
+
+```{r}
+#| label: model-syntax
+measurement_model <- '
+  Employee_Proficiencies =~ q3 + q4 + q5 + q6
+  Operational_Effectiveness =~ q9r + q10r + q11r + q12r + q31 + q32 + q33 + q34
+'
+sem_model <- paste(measurement_model, '
+  Operational_Effectiveness ~ a*Employee_Proficiencies + l1*loan_status + r1*residence
+  Q37r ~ b*Operational_Effectiveness + cprime*Employee_Proficiencies + l2*loan_status + r2*residence
+  Employee_Proficiencies ~~ loan_status + residence
+  loan_status ~~ residence
+  indirect := a*b
+  total := cprime + a*b
+')
+cfa_fit <- cfa(measurement_model, sample.cov=S[items,items], sample.nobs=n,
+               estimator="ML",std.lv=TRUE,meanstructure=FALSE)
+fit <- sem(sem_model, sample.cov=S, sample.nobs=n, estimator="ML",
+           std.lv=TRUE,fixed.x=FALSE,meanstructure=FALSE)
+stopifnot(lavInspect(cfa_fit,"converged"),lavInspect(fit,"converged"))
+```
+
+## Estimation, identification, and uncertainty
+
+The primary analysis uses **ordinary ML on 103 complete cases**, matching Assignment 1's estimator. It does not use FIML or pairwise deletion. With unbiased sample covariance input, lavaan applies its default (N−1)/N rescaling; raw-data and covariance-input estimates were checked for agreement. No means/intercepts are estimated. `std.lv=TRUE` fixes the exogenous employee-factor variance and endogenous operational-factor disturbance variance to 1 to set their scales. Consequently, the latter factor's total variance is not 1 before standardization. Fifteen observed variables provide 120 covariance moments; 37 free covariance parameters leave **83 degrees of freedom**. Positive df alone is not sufficient evidence of identification; convergence, variances, information and SEs are checked below.
+
+`fixed.x=FALSE` estimates the binary controls' variances and covariance jointly and allows their covariances with the employee factor. Binary controls are coded 0/1 as recommended by [lavaan's categorical-data tutorial](https://lavaan.ugent.be/tutorial/cat.html). Joint normal-theory modeling of these controls, ordinal outcomes and mixed-format indicators is an instructional approximation; it does not make their distributions normal. Future raw-data work should assess a suitable categorical estimator and sparse response cells. Ordinary ML SEs and fit tests here are not robust. The exact estimator in any separate lecture example was not supplied in this turn; consistency with the prior analysis is documented rather than assuming a different lecture setting.
+
+All regression tables show the **unstandardized coefficient B, its SE, 95% CI and p-value**, alongside standardized β. Tests/decisions use unstandardized two-sided Wald tests at α = .05; SEs are not incorrectly presented as SEs of β. The standardized-uncertainty table additionally supplies delta-method SEs/CIs for β, whose Wald p-values may differ under nonlinear standardization. For binary controls, B is the modeled yes-versus-no contrast; β represents an SD change and is not the raw group contrast. Defined indirect/total effects use delta-method intervals, not bootstrap intervals. All inferences remain conditional on a deficient model.
+
+# Results
+
+## Measurement-model review before structural interpretation
+
+Assignment 1 (N = 106) found χ²(53) = 131.520, CFI = .754, TLI = .693, RMSEA = .118, SRMR = .100, and factor correlation .679. Employee alpha/CR/AVE were .853/.860/.608; operational alpha/CR/AVE were .423/.471/.127. Operations failed convergent validity and the Fornell–Larcker comparison. A favorable correlation-below-one finding would not establish discriminant validity. The poor model fit and weak operational common variance preclude an unqualified structural interpretation.
+
+```{r}
+#| label: fit-tables
+fit_keys <- c("chisq","df","pvalue","cfi","tli","rmsea","rmsea.ci.lower","rmsea.ci.upper","srmr")
+fit_row <- function(f,label) data.frame(Model=label,as.list(fitMeasures(f,fit_keys)),check.names=FALSE)
+kable(rbind(fit_row(cfa_fit,"CFA on current 103 cases"),
+            fit_row(fit,"Integrated diagnostic SEM")),digits=4,row.names=FALSE)
+ss <- standardizedSolution(fit)
+pe <- parameterEstimates(fit,standardized=TRUE)
+kable(subset(ss,op=="=~")[,c("lhs","rhs","est.std","se","pvalue","ci.lower","ci.upper")],
+      digits=4,row.names=FALSE,caption="Integrated SEM: standardized loadings and their own delta-method uncertainty")
+```
+
+The current-sample CFA also fits poorly: χ²(53) = **134.126**, CFI = **.745**, TLI = **.683**, RMSEA = **.122**, SRMR = **.103**. Its factor correlation is **.669**, compared with the integrated SEM's implied marginal correlation **.703**. These are total factor correlations, not a residual covariance or the conditional path a. The structural model does not fix measurement: employee loadings remain approximately .651–.879, but operational loadings range from **−.037 to .526**, including near-zero Q12r and weak Q11r/Q34. No operational loading approaches .70.
+
+```{r}
+#| label: measurement-quality
+alpha_cov <- function(A) ncol(A)/(ncol(A)-1)*(1-sum(diag(A))/sum(A))
+ss_cfa <- standardizedSolution(cfa_fit)
+quality <- do.call(rbind,lapply(unique(subset(ss_cfa,op=="=~")$lhs),function(g) {
+  z <- subset(ss_cfa,op=="=~" & lhs==g); v<-z$rhs; L<-z$est.std
+  theta<-subset(ss_cfa,op=="~~" & lhs==rhs & lhs %in% v)$est.std
+  data.frame(Factor=g,Alpha=alpha_cov(S[v,v]),
+    Standardized_alpha=alpha_cov(cov2cor(S[v,v])),
+    CR=sum(L)^2/(sum(L)^2+sum(theta)),
+    AVE=sum(L^2)/(sum(L^2)+sum(theta)))
+}))
+kable(quality,digits=3,row.names=FALSE,caption="Current 103-case CFA reliability and convergent-validity diagnostics")
+fc <- subset(ss_cfa,op=="~~" & lhs=="Employee_Proficiencies" & rhs=="Operational_Effectiveness")
+kable(fc[,c("lhs","rhs","est.std","se","ci.lower","ci.upper")],digits=3,row.names=FALSE)
+kable(data.frame(Factor=quality$Factor,AVE=quality$AVE,
+                 Sqrt_AVE=sqrt(quality$AVE),Shared_factor_variance=fc$est.std^2),
+      digits=3,row.names=FALSE,caption="Current-sample Fornell–Larcker diagnostic")
+kable(as.data.frame(lavInspect(fit,"cor.lv")),digits=3,
+      caption="Integrated model: implied marginal latent correlations")
+```
+
+CR and AVE use standardized CFA loadings and residual variances, retaining loading signs. CR = (Σλ)²/[(Σλ)² + Σθ]; AVE = Σλ²/[Σλ² + Σθ]. These calculations are conditional diagnostics of a poorly fitting model. Low operations AVE relative to squared factor correlation again prevents a defensible discriminant-validity conclusion. **No revised operational factor is declared validated.**
+
+## Structural-model fit and numerical checks
+
+The integrated diagnostic model gives **χ²(83) = 175.214, p < .001; CFI = .767, TLI = .705; RMSEA = .104 (90% CI [.082, .125]); SRMR = .092**. This is inadequate global fit. The CFA and SEM rows use different observed-variable sets, so their chi-square difference is not a nested structural-model test.
+
+```{r}
+#| label: numerical-checks
+rv <- subset(pe,op=="~~" & lhs==rhs)
+kable(data.frame(Check=c("Converged","Free parameters","df","Minimum estimated variance",
+                        "Minimum expected-information eigenvalue"),
+   Value=c(lavInspect(fit,"converged"),lavInspect(fit,"npar"),fitMeasures(fit,"df"),
+           min(rv$est),min(eigen(lavInspect(fit,"information"),symmetric=TRUE)$values))),digits=5)
+kable(data.frame(Outcome=names(lavInspect(fit,"r2")),R_squared=unname(lavInspect(fit,"r2"))),
+      digits=3,row.names=FALSE)
+```
+
+The model converges, estimated variances are positive and the information matrix has positive eigenvalues. Model-based R² is approximately **.628 for operational effectiveness** and **.652 for Q37r**. These quantities describe in-sample variation under the specified model; they are neither predictive validation nor evidence that the factors are adequately measured.
+
+## Hypothesis testing
+
+```{r}
+#| label: hypothesis-table
+paths <- subset(pe,op=="~")
+paths$Test <- c("I1: Employee → Operations","Loan → Operations","Residence → Operations",
+                "I2: Operations → Q37r","I3: Employee → Q37r",
+                "Loan → Q37r","Residence → Q37r")
+paths$Expected <- c("Positive","Non-directional","Non-directional","Positive","Positive",
+                    "Non-directional","Non-directional")
+paths$Decision <- ifelse(paths$pvalue < .05 & (paths$Expected!="Positive" | paths$est>0),
+                        "Nominal; qualified","Not supported at .05")
+kable(paths[,c("Test","est","se","ci.lower","ci.upper","std.all","pvalue","Decision")],
+      digits=4,row.names=FALSE,
+      caption="B, SE(B), 95% CI(B), β (std.all) and p(B). Nominal evidence is not confirmatory support.")
+std_paths <- subset(ss,op=="~")
+kable(std_paths[,c("rhs","lhs","est.std","se","ci.lower","ci.upper","pvalue")],
+      digits=4,row.names=FALSE,caption="Additional uncertainty on the standardized scale: β, SE(β), 95% CI(β), p(β)")
+```
+
+I1 and I2 have positive nominal associations (β ≈ **.731** and **.862**, respectively; B-based p ≈ .002 and < .001). I3 is not supported (β ≈ **−.069**, p ≈ .819); this does not prove the direct association is zero. Loan status is negatively associated with the operational factor conditionally (β ≈ −.361, p ≈ .013), while its Q37r path is not significant. Both residence paths are nonsignificant in this integrated model. The loan contrast may reflect different member experiences, selection or misspecified measurement. It is not a confirmation of the original case's H1.
+
+R3/R6 are addressed as construct-based association questions, not as newly demonstrated causal hypotheses. Because the measurement prerequisite fails, I classify the significant paths as **nominal model-dependent evidence**, and do not conclude that the integrated directional hypotheses have been convincingly supported. The weak operational factor can alter the size and meaning of every path involving it.
+
+## Direct, indirect, and total effects
+
+```{r}
+#| label: effect-decomposition
+unstd_effects <- rbind(subset(pe,label=="cprime" & op=="~"),subset(pe,op==":="))
+kable(unstd_effects[,c("label","est","se","ci.lower","ci.upper","std.all","pvalue")],
+      digits=4,row.names=FALSE,
+      caption="Direct, indirect and total employee associations: unstandardized uncertainty alongside standardized estimates")
+std_effects <- rbind(subset(ss,label=="cprime" & op=="~"),subset(ss,op==":="))
+kable(std_effects[,c("label","est.std","se","ci.lower","ci.upper","pvalue")],
+      digits=4,row.names=FALSE,caption="Standardized effect decomposition with its own delta-method intervals")
+```
+
+The unstandardized direct estimate is about **−.044**, indirect **.403** (95% CI **[.025, .781]**, p ≈ **.037**), and total **.359** (95% CI **[.242, .475]**, p < .001). Standardized counterparts are about **−.069, .630, and .561**. Their sum is coherent: −.069 + .630 ≈ .561. The standardized indirect CI is approximately **[.051, 1.209]**; its Wald test is not identical to the unstandardized test. Standardized effects and their normal-approximation CIs are not mechanically bounded by ±1.
+
+Under this model, higher perceived employee proficiencies accompany a better overall rating through more favorable perceived operations. The B-based interval excludes zero, but it is wide and rests on normal-theory inference and inadequate measurement. I therefore report an **indirect association consistent with the assumed model**, not proof of temporal mediation, and do not label the pattern “full mediation” merely because cprime is nonsignificant. Reverse ordering, omitted member characteristics and common response tendencies remain plausible.
+
+## Limited theory-based model review
+
+```{r}
+#| label: diagnostics
+mi <- modindices(fit,sort.=TRUE)
+kable(head(mi[,c("lhs","op","rhs","mi","epc","sepc.all")],8),digits=3,row.names=FALSE,
+      caption="Largest modification indices; diagnostics only")
+S_ml <- S*(n-1)/n
+Rres <- (S_ml-fitted(fit)$cov)/outer(sqrt(diag(S_ml)),sqrt(diag(S_ml)))
+ix <- which(upper.tri(Rres),arr.ind=TRUE)
+res_table <- data.frame(Variable1=rownames(Rres)[ix[,1]],Variable2=colnames(Rres)[ix[,2]],
+                        Residual=Rres[ix])
+res_table <- res_table[order(abs(res_table$Residual),decreasing=TRUE),]
+kable(head(res_table,8),digits=3,row.names=FALSE,caption="Largest standardized covariance residuals")
+```
+
+Q10r–Q11r (statement accuracy/comprehension) and Q32–Q34 (loan-application processes) have relatively large residual MIs, consistent with shared content. Q3–Q4 also share interpersonal-service content. The q6–q11r suggestion lacks a comparably clear wording basis. I do not free these parameters or remove weak items after inspecting significance. These diagnostics indicate that a single broad operational factor may oversimplify heterogeneous experiences; they do not justify a chain of changes selected for improved fit.
+
+## Item-level alternative: H5a–H5d
+
+**Rationale stated before results:** Because Assignment 1 failed to support a reflective operational factor, the instructor's item-level alternative is substantively useful. It keeps the four operational experiences separate, preserves the employee latent construct, and estimates conditional associations with Q37r. This is a **different, exploratory alternative**, not the same integrated model and not a validated repair of operational measurement. No indirect effect is defined because there is no latent operational mediator in this specification. I use the same 103 cases to avoid changing both model and sample simultaneously.
+
+```{r}
+#| label: item-level-alternative
+item_model <- '
+  Employee_Proficiencies =~ q3 + q4 + q5 + q6
+  Q37r ~ h5a*q31 + h5b*q32 + h5c*q33 + h5d*q34 + Employee_Proficiencies + loan_status + residence
+  Employee_Proficiencies ~~ q31 + q32 + q33 + q34 + loan_status + residence
+  q31 ~~ q32 + q33 + q34 + loan_status + residence
+  q32 ~~ q33 + q34 + loan_status + residence
+  q33 ~~ q34 + loan_status + residence
+  q34 ~~ loan_status + residence
+  loan_status ~~ residence
+'
+alt_vars <- c(paste0("q",3:6),paste0("q",31:34),"Q37r","loan_status","residence")
+alt <- sem(item_model,sample.cov=S[alt_vars,alt_vars],sample.nobs=n,
+           estimator="ML",std.lv=TRUE,fixed.x=FALSE,meanstructure=FALSE)
+stopifnot(lavInspect(alt,"converged"))
+kable(rbind(fit_row(fit,"Integrated diagnostic model; 15 variables"),
+            fit_row(alt,"Item-level alternative; 11 variables")),digits=4,row.names=FALSE)
+alt_pe <- subset(parameterEstimates(alt,standardized=TRUE),op=="~")
+alt_pe$Decision <- ifelse(alt_pe$pvalue < .05 & (!alt_pe$label %in% paste0("h5",letters[1:4]) | alt_pe$est>0),
+                          "Nominal support; exploratory","Not supported at .05")
+kable(alt_pe[,c("label","rhs","est","se","ci.lower","ci.upper","std.all","pvalue","Decision")],
+      digits=4,row.names=FALSE,caption="Item-level alternative: B-based tests and standardized β")
+```
+
+The alternative has χ²(23) = **46.374**, CFI = **.928**, TLI = **.827**, RMSEA = **.099**, SRMR = **.048**. Residual fit is encouraging but the full pattern is mixed, not unqualified good fit. It omits four primary indicators, so likelihood-ratio tests and cross-model AIC/BIC rankings would not be appropriate as direct comparisons of the same observed-data model. The fit indices are descriptive, not proof that the alternative is statistically superior.
+
+Only **H5b/Q32 promptness** has positive nominal support at .05 (β ≈ **.203**, B ≈ **.165**, 95% CI **[.020, .310]**, p ≈ **.025**). H5a/Q31 (p ≈ .259), H5c/Q33 (p ≈ .066), and H5d/Q34 (p ≈ .954) are **not supported**, conditional on the other predictors. H5c's positive point estimate does not justify calling it significant. The employee association remains positive (β ≈ .389, p < .001); residence is negative (β ≈ −.257, p ≈ .001), while the loan-status coefficient is not significant at .05. These differences from the primary model illustrate sensitivity to measurement specification.
+
+No multiplicity adjustment is applied to the four exploratory item tests. With a simple Bonferroni reference of .05/4 = .0125, Q32 would not meet that more conservative standard. The nominal H5b finding is a follow-up lead, not decisive evidence. Conceptual relatedness among Q31–Q34 also makes partial coefficients different from simple item/outcome correlations; nonsignificance does not establish that confidentiality, service adequacy or simplicity are unimportant.
+
+# Interpretation, Managerial Meaning, and Limitations
+
+Employee proficiencies have coherent indicators and favorable reliability, while the proposed operational factor does not behave as a sufficiently unified construct. The largest primary-model β is the operations → overall-evaluation coefficient, but measurement weakness makes its magnitude unsuitable for ranking business investments. Its high value can reflect overlap in members' evaluative judgments rather than an actionable causal effect.
+
+A cautious management implication is to monitor **distinct** operational experiences—processing promptness, confidentiality, service adequacy and application simplicity—alongside staff courtesy, helpfulness, professionalism and availability. Prompt processing warrants follow-up in the item alternative. EFCU could collect application turnaround times, member comments, repeated ratings and actual subsequent borrowing behavior to determine whether operational improvements precede better overall ratings or retention. These data could be paired with experimental or quasi-experimental process changes where feasible.
+
+Limitations include the small effective sample (103), complete-case selection with unverified MCAR, the 128-versus-123 source discrepancy, uncertain Q12 code 3, nonmonotonic Q9 semantics, highly unbalanced binary items, ordinal responses treated as continuous, single-item Q37r measurement error, shared survey method, overlapping operational content, exploratory multiple testing and the absence of temporal information. The regression of one perceived evaluation on another cannot establish why members actually borrow elsewhere. No measurement-invariance assessment establishes comparable latent meaning across loan/residence groups. The currently supplied material contains no separate lecture practice-question handout, so unseen questions are not invented.
+
+Next steps are to reconcile coding with the instructor, investigate the missingness pattern, validate coherent operational subdimensions with additional items and sufficient category counts, consider appropriate categorical estimation, and validate any revised structure on new data. Those steps precede relying on the integrated paths for management decisions.
+
+# Conclusion
+
+The required integrated SEM is estimable but **does not satisfy its measurement prerequisite**. I1, I2 and the indirect association have positive nominal evidence; I3 does not. The alternative offers nominal exploratory evidence for H5b only, with H5a/H5c/H5d not supported at .05. These are conditional findings, not validated causal conclusions. The principal substantive finding is that employee perceptions appear more coherently measured than the broad operational construct; operational experiences should be investigated separately before asserting an employee → operations → overall-efficiency mechanism.
+
+# Required Prompts and Responses
+
+The supplied M15 page gives no separate numbered practice questions. Its six substantive-conclusion prompts are reproduced exactly below and answered directly; the complete report above supplies the numerical detail.
+
+**“which hypotheses were supported;”**
+
+The integrated I1/I2 and indirect paths show nominal positive evidence, but poor measurement prevents confirmatory support. I3 is not supported. In the exploratory item alternative, only H5b is nominally supported at .05 without multiplicity adjustment; H5a/H5c/H5d are not supported.
+
+**“the practical meaning of the strongest relationships;”**
+
+Favorable operational and overall ratings covary strongly under the integrated model, but the weak operational factor prevents interpreting that coefficient as an intervention effect. Prompt processing is a specific operational experience worth investigating with better data.
+
+**“whether employee proficiencies and operational effectiveness appear to function as expected;”**
+
+Employee indicators are comparatively coherent. Operational indicators do not function adequately as one reflective factor, despite positive structural point estimates.
+
+**“how single-item variables contribute to the model;”**
+
+Q27 and Q38 adjust for borrowing experience and residence; Q37r supplies an observed overall-evaluation outcome. They are observed variables with potential measurement error, not one-indicator latent constructs.
+
+**“the limitations of the data and design; and”**
+
+Weak measurement, limited sample size, missing-case selection, coding uncertainty, mixed categorical formats, ordinary-ML assumptions and cross-sectional self-reports limit inference. The case's outside-borrowing reasons are not directly observed here.
+
+**“what additional data or analysis would strengthen the conclusion.”**
+
+Clarify coding, investigate missingness, validate improved operational measures and appropriate estimation, and collect repeated evaluations, process records and borrowing outcomes on a new sample.
+
+# References
+
+- Course materials. *Work on M15–Structural Model & Hypothesis Testing with Case 31*, pp. 1–13; *M15–SEM Hypothesis Testing for Case 31* submission page. Supplied Canvas PDFs, accessed December 2, 2026.
+- *Case 31: Employees Federal Credit Union*. Supplied case narrative/questionnaire; `Case 31 Data_efcu_1(1).sav`; earlier *IC–M08 Data Analysis Table—Research Questions—Case 31* and completed table.
+- Luo, Y. (2026). *M13: Case 31 Measurement Model Assessment*. Prior analysis, including the Q12 coding decision and 106-case CFA.
+- The lavaan project. [A SEM example](https://lavaan.ugent.be/tutorial/sem.html), [Mediation](https://lavaan.ugent.be/tutorial/mediation.html), and [Categorical data](https://lavaan.ugent.be/tutorial/cat.html). Official documentation, accessed December 2, 2026.
+
+# Appendix: Reproducibility and Publication Links
+
+[![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?logo=github)](https://github.com/erttbx/IC-Case31-Reliability-Factor-Analysis-R3-R6)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-M15%20Report-167d8d?logo=github)](https://erttbx.github.io/IC-Case31-Reliability-Factor-Analysis-R3-R6/Luo-Yujia-M15-Case31-Structural-Model.html)
+
+- **Repository:** <https://github.com/erttbx/IC-Case31-Reliability-Factor-Analysis-R3-R6>
+- **Published M15 report:** <https://erttbx.github.io/IC-Case31-Reliability-Factor-Analysis-R3-R6/Luo-Yujia-M15-Case31-Structural-Model.html>
+- **Prior M13 measurement assessment:** <https://erttbx.github.io/IC-Case31-Reliability-Factor-Analysis-R3-R6/Luo-Yujia-M13-Case31-Measurement-Model.html>
+
+Install R packages `lavaan`, `knitr`, and `foreign` (with their dependencies), then run:
+
+```bash
+quarto render Luo-Yujia-M15-Case31-Structural-Model.qmd
+```
+
+The default analysis uses only the QMD's aggregate inputs; figures and resources are embedded in the HTML. No assets folder, private path, credentials or respondent-level records are needed. To verify against the original SAV, set `use_raw <- TRUE` and supply the named file alongside the QMD. The raw/covariance solutions were compared for coefficients and fit indices. The primary and alternative use the same complete-case sample; the alternative's covariance subset is selected by name.
+
+Canvas requires **only the final QMD and rendered HTML**. Both report files are published in the existing Case 31 repository. The Appendix links provide access to the source repository, this M15 report, and the prior M13 measurement assessment.
+
+```{r}
+#| label: session-information
+sessionInfo()
+```
